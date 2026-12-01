@@ -3,6 +3,7 @@
 #include <string>
 #include <stdexcept>
 #include <cmath>
+#include <limits>
 
 using namespace std;
 
@@ -37,6 +38,8 @@ void SimulateDay();
 bool CheckPopulation(int susceptible, int infected, int recovered);
 void ChangeRates(double &x, double &y);
 void ShowHistory();
+void HistoryFilterMenu();
+void ShowFilteredHistory(int filter);
 
 int main()
 {
@@ -119,7 +122,7 @@ void Menu() {
         break;
     case 3:
         Clear();
-        ShowHistory();
+        HistoryFilterMenu();
         break;
     case 4:
         Clear();
@@ -139,7 +142,6 @@ void Menu() {
         break;
     default:
         cout << "Option couldn't be found! \n";
-        Menu();
         break;
     }
 }
@@ -176,6 +178,9 @@ void SimulateDay() {
 
             dailyNewInfections[historyCount - 1] = newInfections;
             DailyRecoveries[historyCount - 1] = newRecoveries;
+
+            infectionRateHistory[historyCount - 1] = infectionRate;
+            recoveryRateHistory[historyCount - 1] = recoveryRate;
         }
         
     }
@@ -234,13 +239,87 @@ void ShowHistory() {
         cout << "Recovered: " << populationHistory[i][2] << endl;
         if (i == 0) {
             cout << "New infections: -" << endl;
-            cout << "New recoveries: -" << endl << endl;
+            cout << "New recoveries: -" << endl;
+            cout << "Infection rate: -" << endl;
+            cout << "Recovery rate: -" << endl << endl;
         }
         else {
             cout << "New infections: " << dailyNewInfections[i - 1] << endl;
-            cout << "New recoveries: " << DailyRecoveries[i - 1] << endl << endl;
+            cout << "New recoveries: " << DailyRecoveries[i - 1] << endl;
+            cout << "Infection rate: " << infectionRateHistory[i - 1] << endl;
+            cout << "Recovery rate: " << recoveryRateHistory[i - 1] << endl << endl;
         }
     }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    cout << "Press ENTER to continue...";
+    cin.get();
+}
+
+void HistoryFilterMenu() {
+    string input;
+    int choice = 0;
+
+    cout << "=== History filter ===" << endl;
+    cout << "1. Days with new infections" << endl;
+    cout << "2. Days with recoveries" << endl;
+    cout << "3. Days without any changes" << endl;
+    cout << "4. Show all history" << endl;
+    cout << "Your choice: ";
+    cin >> input;
+
+    TryParseInt(input, choice);
+
+    switch (choice) {
+    case 1:
+        Clear();
+        ShowFilteredHistory(1);
+        break;
+    case 2:
+        Clear();
+        ShowFilteredHistory(2);
+        break;
+    case 3:
+        Clear();
+        ShowFilteredHistory(3);
+        break;
+    case 4:
+        Clear();
+        ShowHistory();
+        break;
+    default:
+        cout << "Option couldn't be found!\n";
+        break;
+    }
+}
+
+void ShowFilteredHistory(int filter) {
+    bool found = false;
+
+    for (int i = 1; i <= historyCount; i++) {
+
+        if (filter == 1 && dailyNewInfections[i - 1] > 0 ||
+            filter == 2 && DailyRecoveries[i - 1] > 0 ||
+            filter == 3 && dailyNewInfections[i - 1] == 0 &&
+            DailyRecoveries[i - 1] == 0) {
+
+            found = true;
+
+            cout << "Day: " << i << endl;
+            cout << "Susceptible: " << populationHistory[i][0] << endl;
+            cout << "Infected: " << populationHistory[i][1] << endl;
+            cout << "Recovered: " << populationHistory[i][2] << endl;
+            cout << "New infections: " << dailyNewInfections[i - 1] << endl;
+            cout << "New recoveries: " << DailyRecoveries[i - 1] << endl;
+            cout << "Infection rate: " << infectionRateHistory[i - 1] << endl;
+            cout << "Recovery rate: " << recoveryRateHistory[i - 1] << endl;
+            cout << endl;
+        }
+    }
+
+    if (!found) {
+        cout << "No data for the selected filter." << endl;
+    }
+
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cout << "Press ENTER to continue...";
     cin.get();
