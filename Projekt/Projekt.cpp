@@ -41,6 +41,7 @@ void ShowHistory();
 void HistoryFilterMenu();
 void ShowFilteredHistory(int filter);
 void DeleteHistoryRecord();
+void ModifyHistoryRecord();
 
 int main()
 {
@@ -131,7 +132,7 @@ void Menu() {
         break;
     case 5:
         Clear();
-        //
+        ModifyHistoryRecord();
         break;
     case 6:
         Clear();
@@ -383,4 +384,91 @@ void DeleteHistoryRecord() {
     historyCount--;
 
     cout << "Record deleted successfully!" << endl;
+}
+
+void ModifyHistoryRecord() {
+    if (historyCount == 0) {
+        cout << "History is empty." << endl;
+        return;
+    }
+
+    ShowHistory();
+
+    string input;
+    int choice = 0;
+
+    cout << "Enter record number to modify: ";
+    cin >> input;
+
+    TryParseInt(input, choice);
+
+    if (choice < 1 || choice > historyCount) {
+        cout << "Invalid record number!" << endl;
+        return;
+    }
+
+    double newInfectionRate, newRecoveryRate;
+    bool is1set = false, is2set = false;
+
+    cout << "Enter new infection rate (0-1): ";
+    cin >> input;
+    TryParseRate(input, newInfectionRate, is1set);
+
+    cout << "Enter new recovery rate (0-1): ";
+    cin >> input;
+    TryParseRate(input, newRecoveryRate, is2set);
+
+    if (!is1set || !is2set) {
+        cout << "Invalid input!" << endl;
+        return;
+    }
+
+    if (newInfectionRate < 0 || newInfectionRate > 1 ||
+        newRecoveryRate < 0 || newRecoveryRate > 1) {
+        cout << "Value out of range!" << endl;
+        return;
+    }
+
+    int index = choice - 1;
+
+    int tempS = populationBeforeHistory[index][0];
+    int tempI = populationBeforeHistory[index][1];
+    int tempR = populationBeforeHistory[index][2];
+
+    int newInfections = floor(tempI * newInfectionRate);
+
+    if (newInfections > tempS) {
+        newInfections = tempS;
+    }
+
+    int newRecoveries = floor(tempI * newRecoveryRate);
+
+    if (newRecoveries == 0 && newRecoveryRate != 0) {
+        newRecoveries = 1;
+    }
+
+    if (newRecoveries > tempI) {
+        newRecoveries = tempI;
+    }
+
+    if (!CheckPopulation(
+        tempS - newInfections,
+        tempI + newInfections - newRecoveries,
+        tempR + newRecoveries)) {
+
+        cout << "Incorrect population state!" << endl;
+        return;
+    }
+
+    dailyNewInfections[index] = newInfections;
+    DailyRecoveries[index] = newRecoveries;
+
+    infectionRateHistory[index] = newInfectionRate;
+    recoveryRateHistory[index] = newRecoveryRate;
+
+    populationHistory[index + 1][0] = tempS - newInfections;
+    populationHistory[index + 1][1] = tempI + newInfections - newRecoveries;
+    populationHistory[index + 1][2] = tempR + newRecoveries;
+
+    cout << "Record modified successfully!" << endl;
 }
