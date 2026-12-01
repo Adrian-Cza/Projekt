@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <cmath>
 #include <limits>
+#include <ctime>
 
 using namespace std;
 
@@ -15,7 +16,7 @@ int historyCount = 0;
 bool loop = 1;
 
 const int GROUPS = 3;
-const int MAX_HISTORY_RECORDS = 5;
+const int MAX_HISTORY_RECORDS = 100;
 
 int populationHistory[MAX_HISTORY_RECORDS + 1][GROUPS];
 int dailyNewInfections[MAX_HISTORY_RECORDS];
@@ -42,9 +43,12 @@ void HistoryFilterMenu();
 void ShowFilteredHistory(int filter);
 void DeleteHistoryRecord();
 void ModifyHistoryRecord();
+void RandomSimulateDays();
 
 int main()
 {
+    srand(static_cast<unsigned int>(time(0)));
+
     populationHistory[0][0] = 80;
     populationHistory[0][1] = 10;
     populationHistory[0][2] = 10;
@@ -136,7 +140,7 @@ void Menu() {
         break;
     case 6:
         Clear();
-        //
+        RandomSimulateDays();
         break;
     case -1:
         Clear();
@@ -320,7 +324,7 @@ void ShowFilteredHistory(int filter) {
 
             found = true;
 
-            cout << "Day: " << i << endl;
+            cout << "Day: " << historyDay[i - 1] << endl;
             cout << "Susceptible: " << populationHistory[i][0] << endl;
             cout << "Infected: " << populationHistory[i][1] << endl;
             cout << "Recovered: " << populationHistory[i][2] << endl;
@@ -471,4 +475,58 @@ void ModifyHistoryRecord() {
     populationHistory[index + 1][2] = tempR + newRecoveries;
 
     cout << "Record modified successfully!" << endl;
+}
+
+void RandomSimulateDays() {
+    string input;
+    int days = 0;
+
+    cout << "How many days should be simulated? ";
+    cin >> input;
+
+    TryParseInt(input, days);
+
+    if (days <= 0) {
+        cout << "The number of days must be positive!" << endl;
+        return;
+    }
+
+    int freeSlots = MAX_HISTORY_RECORDS - historyCount;
+
+    if (freeSlots == 0) {
+        cout << "There is no space left in history." << endl;
+        return;
+    }
+
+    if (days > freeSlots) {
+        cout << "There is not enough space in history." << endl;
+        cout << "Generate only the available number of days? (y/n) ";
+        cin >> input;
+
+        if (input != "y" && input != "Y") {
+            cout << "Simulation cancelled." << endl;
+            return;
+        }
+
+        days = freeSlots;
+    }
+
+    double oldInfectionRate = infectionRate;
+    double oldRecoveryRate = recoveryRate;
+
+    for (int i = 0; i < days; i++) {
+
+        int randomPercent = rand() % 101;
+        infectionRate = static_cast<double>(randomPercent) / 100.0;
+
+        randomPercent = rand() % 101;
+        recoveryRate = static_cast<double>(randomPercent) / 100.0;
+
+        SimulateDay();
+    }
+
+    infectionRate = oldInfectionRate;
+    recoveryRate = oldRecoveryRate;
+
+    cout << "Random simulation completed!" << endl;
 }
