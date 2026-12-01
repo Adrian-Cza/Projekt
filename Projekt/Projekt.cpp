@@ -10,11 +10,20 @@ int susceptible = 80;
 int infected = 10;
 int recovered = 10;
 int day = 0;
+int historyCount = 0;
 bool loop = 1;
-const int maxDays = 100;
-int populationHistory[101][3];
-int dailyNewInfections[maxDays];
-int DailyRecoveries[maxDays];
+
+const int GROUPS = 3;
+const int MAX_HISTORY_RECORDS = 3;
+
+int populationHistory[MAX_HISTORY_RECORDS + 1][GROUPS];
+int dailyNewInfections[MAX_HISTORY_RECORDS];
+int DailyRecoveries[MAX_HISTORY_RECORDS];
+
+int populationBeforeHistory[MAX_HISTORY_RECORDS][GROUPS];
+int historyDay[MAX_HISTORY_RECORDS];
+double infectionRateHistory[MAX_HISTORY_RECORDS];
+double recoveryRateHistory[MAX_HISTORY_RECORDS];
 
 double infectionRate = .20;
 double recoveryRate = .10;
@@ -37,6 +46,9 @@ int main()
 
     while (loop == true) {
         Clear();
+        if (day > MAX_HISTORY_RECORDS) {
+            cout << "\nWARNING: The day was simulated, but it was NOT added to history. The history is full. Delete a record to make room.\n" << endl;
+        }
         ShowPopulation(day, susceptible, infected, recovered);
         Menu();
     }
@@ -99,13 +111,7 @@ void Menu() {
     switch (choice) {
     case 1: 
         Clear();
-        if (day < maxDays) {
-            SimulateDay();
-        }
-        else {
-            cout << "You've reached max days of simulation" << endl << endl;
-        }
-        
+        SimulateDay();
         break;
     case 2:
         Clear();
@@ -156,16 +162,22 @@ void SimulateDay() {
     verify = CheckPopulation((susceptible - newInfections), (infected + newInfections - newRecoveries), (recovered + newRecoveries));
     if (verify) {
         day++;
+
         susceptible -= newInfections;
         infected = infected + newInfections - newRecoveries;
         recovered += newRecoveries;
 
-        populationHistory[day][0] = susceptible;
-        populationHistory[day][1] = infected;
-        populationHistory[day][2] = recovered;
+        if (historyCount < MAX_HISTORY_RECORDS) {
+            historyCount++;
 
-        dailyNewInfections[day - 1] = newInfections;
-        DailyRecoveries[day - 1] = newRecoveries;
+            populationHistory[historyCount][0] = susceptible;
+            populationHistory[historyCount][1] = infected;
+            populationHistory[historyCount][2] = recovered;
+
+            dailyNewInfections[historyCount - 1] = newInfections;
+            DailyRecoveries[historyCount - 1] = newRecoveries;
+        }
+        
     }
     else {
         cout << "Incorrect population state!";
@@ -215,7 +227,7 @@ void ChangeRates(double &x, double &y) {
 }
 
 void ShowHistory() {
-    for (int i = 0; i <= day; i++) {
+    for (int i = 0; i <= historyCount; i++) {
         cout << "Day: " << i << endl;
         cout << "Susceptible: " << populationHistory[i][0] << endl;
         cout << "Infected: " << populationHistory[i][1] << endl;
