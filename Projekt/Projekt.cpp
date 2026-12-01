@@ -88,7 +88,10 @@ void Menu() {
     cout << "1. Simulate next day" << endl;
     cout << "2. Change model parameters" << endl;
     cout << "3. Show simulation history" << endl;
-    cout << "4. Exit" << endl;
+    cout << "4. Delete history record" << endl;
+    cout << "5. Modify history record" << endl;
+    cout << "6. Randomly simulate days" << endl;
+    cout << "-1. Exit" << endl;
     cout << "Your choice: ", cin >> input;
     
     TryParseInt(input, choice);
@@ -113,6 +116,18 @@ void Menu() {
         ShowHistory();
         break;
     case 4:
+        Clear();
+        //
+        break;
+    case 5:
+        Clear();
+        //
+        break;
+    case 6:
+        Clear();
+        //
+        break;
+    case -1:
         Clear();
         loop = 0;
         break;
