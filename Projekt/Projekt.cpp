@@ -36,6 +36,7 @@ int main()
     populationHistory[0][2] = 10;
 
     while (loop == true) {
+        Clear();
         ShowPopulation(day, susceptible, infected, recovered);
         Menu();
     }
@@ -131,6 +132,9 @@ void SimulateDay() {
     }
 
     int newRecoveries = floor(temp * recoveryRate);
+    if (newRecoveries == 0 && recoveryRate != 0) {
+        newRecoveries = 1;
+    }
     if (newRecoveries > infected) {
         newRecoveries = infected;
     }
@@ -183,7 +187,7 @@ void ChangeRates(double &x, double &y) {
         }
     }
 
-    cout << "\nEnter recovery rate (0-1)", cin >> input2;
+    cout << "\nEnter recovery rate (0-1): ", cin >> input2;
     TryParseRate(input2, temp2, is2set);
     if (is2set) {
         if (temp2 >= 0 && temp2 <= 1) {
@@ -210,4 +214,7 @@ void ShowHistory() {
             cout << "New recoveries: " << DailyRecoveries[i - 1] << endl << endl;
         }
     }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    cout << "Press ENTER to continue...";
+    cin.get();
 }
