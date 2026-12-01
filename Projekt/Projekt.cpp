@@ -15,7 +15,7 @@ int historyCount = 0;
 bool loop = 1;
 
 const int GROUPS = 3;
-const int MAX_HISTORY_RECORDS = 3;
+const int MAX_HISTORY_RECORDS = 5;
 
 int populationHistory[MAX_HISTORY_RECORDS + 1][GROUPS];
 int dailyNewInfections[MAX_HISTORY_RECORDS];
@@ -40,6 +40,7 @@ void ChangeRates(double &x, double &y);
 void ShowHistory();
 void HistoryFilterMenu();
 void ShowFilteredHistory(int filter);
+void DeleteHistoryRecord();
 
 int main()
 {
@@ -49,8 +50,8 @@ int main()
 
     while (loop == true) {
         Clear();
-        if (day > MAX_HISTORY_RECORDS) {
-            cout << "\nWARNING: The day was simulated, but it was NOT added to history. The history is full. Delete a record to make room.\n" << endl;
+        if (historyCount == MAX_HISTORY_RECORDS) {
+            cout << "\nWARNING: The memory in history is full. In order to write new days to history you should delete record from it.\n" << endl;
         }
         ShowPopulation(day, susceptible, infected, recovered);
         Menu();
@@ -126,7 +127,7 @@ void Menu() {
         break;
     case 4:
         Clear();
-        //
+        DeleteHistoryRecord();
         break;
     case 5:
         Clear();
@@ -149,6 +150,9 @@ void Menu() {
 void SimulateDay() {
     bool verify = 1;
     int temp = infected;
+    int beforeS = susceptible;
+    int beforeI = infected;
+    int beforeR = recovered;
     int newInfections = floor(temp * infectionRate);
     if (newInfections > susceptible) {
         newInfections = susceptible;
@@ -171,6 +175,7 @@ void SimulateDay() {
 
         if (historyCount < MAX_HISTORY_RECORDS) {
             historyCount++;
+            historyDay[historyCount - 1] = day;
 
             populationHistory[historyCount][0] = susceptible;
             populationHistory[historyCount][1] = infected;
@@ -181,6 +186,10 @@ void SimulateDay() {
 
             infectionRateHistory[historyCount - 1] = infectionRate;
             recoveryRateHistory[historyCount - 1] = recoveryRate;
+
+            populationBeforeHistory[historyCount - 1][0] = beforeS;
+            populationBeforeHistory[historyCount - 1][1] = beforeI;
+            populationBeforeHistory[historyCount - 1][2] = beforeR;
         }
         
     }
@@ -233,7 +242,13 @@ void ChangeRates(double &x, double &y) {
 
 void ShowHistory() {
     for (int i = 0; i <= historyCount; i++) {
-        cout << "Day: " << i << endl;
+        if (i == 0) {
+            cout << "Day: 0" << endl;
+        }
+        else {
+            cout << "Record: " << i << endl;
+            cout << "Day: " << historyDay[i - 1] << endl;
+        }
         cout << "Susceptible: " << populationHistory[i][0] << endl;
         cout << "Infected: " << populationHistory[i][1] << endl;
         cout << "Recovered: " << populationHistory[i][2] << endl;
@@ -323,4 +338,49 @@ void ShowFilteredHistory(int filter) {
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cout << "Press ENTER to continue...";
     cin.get();
+}
+
+void DeleteHistoryRecord() {
+    if (historyCount == 0) {
+        cout << "There are no records to delete." << endl;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Press ENTER to continue...";
+        cin.get();
+        return;
+    }
+
+    ShowHistory();
+
+    string input;
+    int choice = 0;
+
+    cout << "Enter record number to delete: ";
+    cin >> input;
+
+    TryParseInt(input, choice);
+
+    if (choice < 1 || choice > historyCount) {
+        cout << "Invalid record number!" << endl;
+        return;
+    }
+
+    for (int i = choice - 1; i < historyCount - 1; i++) {
+
+        historyDay[i] = historyDay[i + 1];
+
+        dailyNewInfections[i] = dailyNewInfections[i + 1];
+        DailyRecoveries[i] = DailyRecoveries[i + 1];
+
+        infectionRateHistory[i] = infectionRateHistory[i + 1];
+        recoveryRateHistory[i] = recoveryRateHistory[i + 1];
+
+        for (int j = 0; j < GROUPS; j++) {
+            populationBeforeHistory[i][j] = populationBeforeHistory[i + 1][j];
+            populationHistory[i + 1][j] = populationHistory[i + 2][j];
+        }
+    }
+
+    historyCount--;
+
+    cout << "Record deleted successfully!" << endl;
 }
